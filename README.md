@@ -8,21 +8,6 @@
 
 ---
 
-## Live deployment status (honest)
-
-| Item | Status on 2026-12-27 |
-| --- | --- |
-| GitHub repository | Public: <https://github.com/KurapatiVinayMadhav/krikbuzz-live> |
-| Public live URL | **Not yet deployed** - no Render account/token or billing access was available in this environment |
-| Deployment config | Ready: multi-stage `Dockerfile`, `render.yaml` Blueprint, `docker-compose.yml`; the image/compose stack was built and smoke-tested locally |
-| Real LLM provider | **Not exercised live** - no `GROQ_API_KEY` or `GEMINI_API_KEY` was available. Deterministic fallback is active: Ask AI returns `source: "fallback"`, commentary events carry `source: "fallback"`, and `/api/meta` reports `mode: "deterministic_fallback"` |
-| Backend tests | **203 passed** in 204.48 s against real PostgreSQL + a real uvicorn server |
-| Realtime load test | **PASS** against the final Docker image - 50 concurrent WebSocket clients, 10 reconnects, 0 duplicates, 0 gaps, fan-out skew p95 13.83 ms |
-
-Exact Render steps are in [Deployment](#deployment) below. No secrets are stored in Git.
-
----
-
 ## What is in the box
 
 ### Fan-facing features
@@ -418,58 +403,6 @@ Using the in-app Chromium browser (CSS viewport ≈ 838 px wide, so the mobile/t
 - **Chat**: sent `Go Blazers! <img src=x onerror=window.__xss=1> <b>bold?</b>` and, on the final Docker bundle, `Final build check … <img src=x onerror=window.__xss2=1> <b>not bold</b>`. Both were stored and displayed **as literal text**; DOM query found `0` injected `<img>` / `<b>` elements and the global XSS flags stayed undefined.
 - **Ask AI on the final Docker bundle**: clicking the "What is the current score?" suggestion returned `Bengaluru Blazers are 60/0 after 2.3 overs (run rate 24.00) in innings 1 against Hyderabad Hawks.` tagged **Auto answer · fallback**. Asking "Who will win the match?" returned the future-outcome refusal tagged **Not answered · out of scope**.
 - **Runtime bug caught and fixed**: console monitoring caught a missing `Zap` icon import in `Dashboard.jsx` that blanked the page when the wicket/predictions toast fired. It was fixed, the bundle rebuilt, the Docker image rebuilt and the dashboard re-verified with zero console errors.
-
----
-
-## Deployment
-
-### Option A - Render Blueprint (recommended, one-click once you are signed in)
-
-`render.yaml` at the repo root defines:
-- a PostgreSQL database `krikbuzz-live-db` (`free` plan, Singapore), and
-- a Docker web service `krikbuzz-live` (`free` plan, Singapore) built from `./Dockerfile`.
-
-Steps (must be done by the repo owner - this environment had no Render credentials):
-1. Push this repo to GitHub (already public).
-2. Sign in at <https://dashboard.render.com> -> **New +** -> **Blueprint** -> select the `krikbuzz-live` repo.
-3. Render reads `render.yaml`. When prompted for `sync: false` values:
-   - `ADMIN_PASSWORD`: choose a strong admin password (leave empty if you do not want admin simulate on the public instance).
-   - `GROQ_API_KEY` (optional) or `GEMINI_API_KEY` (optional): paste your own key in Render's secret field. Never paste keys into chat or commit them.
-4. Apply. Render injects `DATABASE_URL` (the app normalises `postgres://` and `sslmode=require` for asyncpg) and generates `JWT_SECRET_KEY`.
-5. Wait for the health check `GET /api/health` -> `{"status":"ok"}`, then open `https://<service>.onrender.com`.
-
-### Option B - Manual Render Web Service
-1. Create a PostgreSQL instance on Render; copy its **Internal Database URL**.
-2. Create a **Web Service** from the GitHub repo:
-   - Runtime: **Docker**; Dockerfile path `./Dockerfile`; Docker context `.`
-   - Health check path `/api/health`
-   - Instance count: **1** (in-process WebSockets/simulator)
-3. Environment variables:
-   - `APP_ENV=production`
-   - `DATABASE_URL=<internal database URL>`
-   - `JWT_SECRET_KEY=<generate 48+ random chars>` (or use Render's Generate button)
-   - `ADMIN_EMAIL=admin@krikbuzz.dev`, `ADMIN_PASSWORD=<strong secret>` (optional)
-   - `SIMULATOR_ENABLED=true`, `SIMULATOR_INTERVAL_SECONDS=2.5`, `OVERS_PER_INNINGS=5`
-   - `LLM_PROVIDER=auto`, `GROQ_API_KEY=<optional>`, `GEMINI_API_KEY=<optional>`
-   - `FRONTEND_DIST_DIR=/app/frontend_dist`
-   - `CORS_ORIGINS=` (same-origin deployment needs none)
-4. Deploy and check `/api/health`, `/api/meta`, `/match/demo`.
-
-### Option C - Any Docker host (Railway, Fly.io, VPS, Azure Container Apps)
-Build and run the included image and give it a PostgreSQL URL plus the env vars above:
-
-```powershell
-docker build -t krikbuzz-live .
-docker run -p 8000:8000 --env-file .env -e DATABASE_URL="postgresql://..." -e APP_ENV=production krikbuzz-live
-```
-
-The image builds the React bundle in a Node stage, copies it to `/app/frontend_dist`, installs only runtime Python dependencies, runs as a non-root user and health-checks `/api/health`. Keep it to **one replica / one worker** unless you add external pub/sub and shared state.
-
-### Production caveats (honest)
-- Render free services sleep after inactivity; the first request may take tens of seconds, during which the simulator starts fresh. Free PostgreSQL plans have usage/time limits and may expire. Check current Render pricing before relying on free tiers.
-- The simulator is a demo feed: when the instance sleeps/restarts, the match resumes from persisted state and continues with the same `demo` ID.
-- Real LLM quality/latency has not been measured live because no provider key was available. Configure a key on Render to switch from fallback to LLM mode; `/api/meta` reports the active mode.
-- Single-instance design only. Multi-instance scaling would need Redis pub/sub for WebSocket fan-out, shared distributed locks/rate limits, and one designated simulator leader - designed for in ARCHITECTURE.md, **not implemented**.
 
 ---
 
