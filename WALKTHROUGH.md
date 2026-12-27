@@ -361,8 +361,8 @@ Full Render Blueprint and manual deployment steps are in [README.md](README.md#d
 
 ## 10. Submission checklist (for the repo owner)
 
-- [ ] Generate a strong `JWT_SECRET_KEY`; never commit `.env`.
-- [ ] Push to GitHub (already prepared in `main`).
+- [x] Public repository is on GitHub `main`: <https://github.com/KurapatiVinayMadhav/krikbuzz-live> (no `.env` committed).
+- [ ] Generate a strong `JWT_SECRET_KEY` for any new environment; never commit `.env`.
 - [ ] Render: **New → Blueprint** using `render.yaml`; set `ADMIN_PASSWORD` and optional AI keys in the Render UI.
 - [ ] Confirm `https://<service>.onrender.com/api/health` → `{"status":"ok"}`, `/api/meta` shows the expected AI mode, and `/match/demo` loads over `wss://`.
 - [ ] Optionally run `scripts/realtime_load_test.py --base-url https://<service>.onrender.com` from a machine with network access to record cloud numbers.
