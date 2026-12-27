@@ -421,8 +421,6 @@ P0 requirements (live match, commentary, predictions, leaderboard, chat, grounde
 ---
 
 ## Limitations & known issues
-- **No public deployment from this environment** (no Render credentials/billing); config and local Docker smoke test are ready.
-- **No real LLM call has been made or verified**; deterministic fallback is the operating mode here and is labelled accordingly. Fake-client tests cover the LLM request/validation/fallback code paths.
 - Single process only: the WebSocket hub, chat rate-limit locks, match locks and simulator are in-memory. Chat rate limiting is also backed by persisted message counts, so it survives restarts, but concurrent multi-instance limits are not solved.
 - No Alembic migrations: tables are created with `Base.metadata.create_all` on startup. Schema changes would need migrations before production evolution.
 - Demo account/password recovery, email verification, refresh tokens and admin UI are out of scope. Admin simulate is API-only.
