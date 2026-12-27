@@ -1,0 +1,67 @@
+# ---------------------------------------------------------------------------
+# Render Blueprint for Krikbuzz Live
+#
+# Deploy with: Render Dashboard -> New -> Blueprint -> pick this repository.
+# Render creates the PostgreSQL database and the Docker web service below.
+#
+# Required values you must supply in the Render UI (sync: false):
+#   ADMIN_PASSWORD  - password for the seeded admin account (leave unset to disable admin)
+#   GROQ_API_KEY    - optional; enables LLM commentary + Ask AI via Groq
+#   GEMINI_API_KEY  - optional; used when GROQ_API_KEY is absent
+# Without an LLM key the app runs and labels deterministic fallback answers honestly.
+#
+# IMPORTANT: keep the web service at ONE instance. WebSocket fan-out, chat rate
+# limits, prediction locks and the demo simulator are in-process.
+# ---------------------------------------------------------------------------
+databases:
+  - name: krikbuzz-live-db
+    databaseName: krikbuzz
+    user: krikbuzz
+    plan: free
+    region: singapore
+
+services:
+  - type: web
+    name: krikbuzz-live
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: krikbuzz-live-db
+          property: connectionString
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "10080"
+      - key: ADMIN_EMAIL
+        value: admin@krikbuzz.dev
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SIMULATOR_ENABLED
+        value: "true"
+      - key: SIMULATOR_INTERVAL_SECONDS
+        value: "2.5"
+      - key: OVERS_PER_INNINGS
+        value: "5"
+      - key: LLM_PROVIDER
+        value: auto
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: AI_TIMEOUT_SECONDS
+        value: "12"
+      - key: COMMENTARY_QUEUE_SIZE
+        value: "200"
+      - key: FRONTEND_DIST_DIR
+        value: /app/frontend_dist
+      - key: CORS_ORIGINS
+        value: ""

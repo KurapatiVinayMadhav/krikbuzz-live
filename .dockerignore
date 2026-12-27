@@ -1,0 +1,30 @@
+# Secrets and local environment (never bake into an image)
+.env
+.env.*
+!.env.example
+
+# Version control / editors
+.git
+.gitignore
+.vscode
+.idea
+*.swp
+
+# Python local state
+backend/.venv
+backend/.pytest_cache
+**/__pycache__
+**/*.py[cod]
+backend/tests
+backend/*.log
+backend/server.pid
+
+# Node local state (rebuilt inside the image)
+frontend/node_modules
+frontend/dist
+**/node_modules
+
+# Docs / test artifacts not needed at runtime
+*.log
+*.md
+scripts/*.json

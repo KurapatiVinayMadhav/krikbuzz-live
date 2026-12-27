@@ -1,0 +1,99 @@
+{
+  "generated_at": "2026-12-27T15:57:46.722297+00:00",
+  "target": "http://127.0.0.1:8000",
+  "match_id": "demo",
+  "ai_mode": "deterministic_fallback",
+  "simulator": {
+    "enabled": true,
+    "interval_seconds": 2.5,
+    "overs_per_innings": 5
+  },
+  "config": {
+    "clients": 50,
+    "duration_seconds": 25.0,
+    "ramp_seconds": 1.0,
+    "reconnect_clients": 10,
+    "reconnect_at_seconds": 10.0,
+    "reconnect_gap_seconds": 3.2
+  },
+  "baseline_seq": 1511,
+  "wall_seconds": 25.04,
+  "clients_connected": 50,
+  "clients_failed": 0,
+  "client_errors": [],
+  "unique_balls_observed": 10,
+  "unique_seq_range": [
+    1512,
+    1521
+  ],
+  "final_max_seq": 1521,
+  "initial_replay_balls_total": 26,
+  "balls_per_client": {
+    "count": 50,
+    "min": 10.0,
+    "p50": 10.0,
+    "p95": 10.0,
+    "p99": 10.0,
+    "max": 10.0,
+    "mean": 10.0
+  },
+  "ball_messages_total": 500,
+  "ball_messages_per_second": 19.97,
+  "initial_sync_ms": {
+    "count": 50,
+    "min": 19.07,
+    "p50": 184.51,
+    "p95": 537.85,
+    "p99": 567.69,
+    "max": 569.0,
+    "mean": 204.64
+  },
+  "fanout_skew_ms": {
+    "count": 9,
+    "min": 7.68,
+    "p50": 8.79,
+    "p95": 13.83,
+    "p99": 15.85,
+    "max": 16.36,
+    "mean": 9.66
+  },
+  "duplicates_total": 0,
+  "out_of_order_total": 0,
+  "clients_with_gaps": 0,
+  "gaps_sample": {},
+  "clients_not_at_final_seq": 0,
+  "reconnect": {
+    "clients_requested": 10,
+    "clients_reconnected": 10,
+    "open_ms": {
+      "count": 10,
+      "min": 13.33,
+      "p50": 27.37,
+      "p95": 51.81,
+      "p99": 54.16,
+      "max": 54.75,
+      "mean": 30.33
+    },
+    "sync_ms": {
+      "count": 10,
+      "min": 195.06,
+      "p50": 234.11,
+      "p95": 268.21,
+      "p99": 268.47,
+      "max": 268.53,
+      "mean": 233.62
+    },
+    "replay_balls": {
+      "count": 10,
+      "min": 1.0,
+      "p50": 1.0,
+      "p95": 1.0,
+      "p99": 1.0,
+      "max": 1.0,
+      "mean": 1.0
+    },
+    "replay_ball_total": 10,
+    "errors": [],
+    "duplicates_or_out_of_order_total": 0
+  }
+}
